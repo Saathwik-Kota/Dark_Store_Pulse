@@ -91,6 +91,23 @@ def execute_sql_file(sql_path: Path, conn: psycopg.Connection | None = None) -> 
         managed_conn.execute(sql_text)
 
 
+def vacuum_analyze(tables: list[str] | None = None) -> None:
+    """Run VACUUM ANALYZE (outside a transaction) to update planner stats and Visibility Map."""
+    target_tables = tables or [
+        "dim_dark_stores",
+        "dim_suppliers",
+        "dim_skus",
+        "fact_orders",
+        "fact_order_items",
+        "fact_inventory_snapshots",
+        "fact_replenishment_orders",
+        "fact_oos_app_events",
+    ]
+    with get_connection(autocommit=True) as conn:
+        for tbl in target_tables:
+            conn.execute(f"VACUUM ANALYZE {tbl};")
+
+
 def verify_connection() -> str:
     with get_connection(autocommit=True) as conn:
         row = conn.execute("SELECT version();").fetchone()

@@ -1,0 +1,200 @@
+{
+  "comparisons": [
+    {
+      "query_key": "gaps_and_islands_oos_partial",
+      "label": "Gaps-and-Islands Stockout Episode Extraction (Store 1 OOS Slice)",
+      "before_ms": 167.547,
+      "after_ms": 34.844,
+      "speedup_x": 4.81,
+      "before_buffers": 31855,
+      "after_buffers": 149,
+      "buffer_reduction_pct": 99.53,
+      "before_nodes": [
+        "Aggregate",
+        "Gather Merge",
+        "Seq Scan(fact_inventory_snapshots)",
+        "Sort",
+        "WindowAgg"
+      ],
+      "after_nodes": [
+        "Aggregate",
+        "Index Only Scan(idx_inv_oos_partial)",
+        "Sort",
+        "WindowAgg"
+      ]
+    },
+    {
+      "query_key": "gaps_and_islands_full_stream",
+      "label": "Full Store-SKU Ordered Gaps-and-Islands Transition Scan (Stores 1-2)",
+      "before_ms": 657.045,
+      "after_ms": 342.315,
+      "speedup_x": 1.92,
+      "before_buffers": 31765,
+      "after_buffers": 4260,
+      "buffer_reduction_pct": 86.59,
+      "before_nodes": [
+        "Aggregate",
+        "Seq Scan(fact_inventory_snapshots)",
+        "Sort",
+        "Subquery Scan",
+        "WindowAgg"
+      ],
+      "after_nodes": [
+        "Aggregate",
+        "Index Only Scan(idx_inv_store_sku_ts)",
+        "Subquery Scan",
+        "WindowAgg"
+      ]
+    },
+    {
+      "query_key": "rolling_seasonal_baseline_join",
+      "label": "Rolling 4-Week Seasonal Baseline & Sales Join (Store 1, 14-Day Window)",
+      "before_ms": 350.443,
+      "after_ms": 92.842,
+      "speedup_x": 3.77,
+      "before_buffers": 52595,
+      "after_buffers": 12745,
+      "buffer_reduction_pct": 75.77,
+      "before_nodes": [
+        "Aggregate",
+        "Gather",
+        "Hash",
+        "Hash Join",
+        "Incremental Sort",
+        "Merge Join",
+        "Seq Scan(fact_inventory_snapshots)",
+        "Seq Scan(fact_order_items)",
+        "Seq Scan(fact_orders)",
+        "Sort",
+        "Subquery Scan",
+        "WindowAgg"
+      ],
+      "after_nodes": [
+        "Aggregate",
+        "Bitmap Heap Scan(fact_orders)",
+        "Bitmap Index Scan(idx_orders_store_ts)",
+        "Gather Merge",
+        "Incremental Sort",
+        "Index Only Scan(idx_inv_store_sku_ts)",
+        "Index Only Scan(idx_order_items_order_sku)",
+        "Materialize",
+        "Merge Join",
+        "Nested Loop",
+        "Sort",
+        "WindowAgg"
+      ]
+    }
+  ],
+  "before": {
+    "gaps_and_islands_oos_partial": {
+      "label": "Gaps-and-Islands Stockout Episode Extraction (Store 1 OOS Slice)",
+      "execution_time_ms": 167.547,
+      "planning_time_ms": 0.252,
+      "shared_hit_blocks": 1474,
+      "shared_read_blocks": 30381,
+      "total_buffer_blocks": 31855,
+      "actual_rows": 4421,
+      "scan_nodes": [
+        "Aggregate",
+        "Gather Merge",
+        "Seq Scan(fact_inventory_snapshots)",
+        "Sort",
+        "WindowAgg"
+      ]
+    },
+    "gaps_and_islands_full_stream": {
+      "label": "Full Store-SKU Ordered Gaps-and-Islands Transition Scan (Stores 1-2)",
+      "execution_time_ms": 657.045,
+      "planning_time_ms": 0.107,
+      "shared_hit_blocks": 1760,
+      "shared_read_blocks": 30005,
+      "total_buffer_blocks": 31765,
+      "actual_rows": 1,
+      "scan_nodes": [
+        "Aggregate",
+        "Seq Scan(fact_inventory_snapshots)",
+        "Sort",
+        "Subquery Scan",
+        "WindowAgg"
+      ]
+    },
+    "rolling_seasonal_baseline_join": {
+      "label": "Rolling 4-Week Seasonal Baseline & Sales Join (Store 1, 14-Day Window)",
+      "execution_time_ms": 350.443,
+      "planning_time_ms": 0.323,
+      "shared_hit_blocks": 6280,
+      "shared_read_blocks": 46315,
+      "total_buffer_blocks": 52595,
+      "actual_rows": 33600,
+      "scan_nodes": [
+        "Aggregate",
+        "Gather",
+        "Hash",
+        "Hash Join",
+        "Incremental Sort",
+        "Merge Join",
+        "Seq Scan(fact_inventory_snapshots)",
+        "Seq Scan(fact_order_items)",
+        "Seq Scan(fact_orders)",
+        "Sort",
+        "Subquery Scan",
+        "WindowAgg"
+      ]
+    }
+  },
+  "after": {
+    "gaps_and_islands_oos_partial": {
+      "label": "Gaps-and-Islands Stockout Episode Extraction (Store 1 OOS Slice)",
+      "execution_time_ms": 34.844,
+      "planning_time_ms": 0.156,
+      "shared_hit_blocks": 149,
+      "shared_read_blocks": 0,
+      "total_buffer_blocks": 149,
+      "actual_rows": 4421,
+      "scan_nodes": [
+        "Aggregate",
+        "Index Only Scan(idx_inv_oos_partial)",
+        "Sort",
+        "WindowAgg"
+      ]
+    },
+    "gaps_and_islands_full_stream": {
+      "label": "Full Store-SKU Ordered Gaps-and-Islands Transition Scan (Stores 1-2)",
+      "execution_time_ms": 342.315,
+      "planning_time_ms": 0.117,
+      "shared_hit_blocks": 4260,
+      "shared_read_blocks": 0,
+      "total_buffer_blocks": 4260,
+      "actual_rows": 1,
+      "scan_nodes": [
+        "Aggregate",
+        "Index Only Scan(idx_inv_store_sku_ts)",
+        "Subquery Scan",
+        "WindowAgg"
+      ]
+    },
+    "rolling_seasonal_baseline_join": {
+      "label": "Rolling 4-Week Seasonal Baseline & Sales Join (Store 1, 14-Day Window)",
+      "execution_time_ms": 92.842,
+      "planning_time_ms": 0.454,
+      "shared_hit_blocks": 12745,
+      "shared_read_blocks": 0,
+      "total_buffer_blocks": 12745,
+      "actual_rows": 33600,
+      "scan_nodes": [
+        "Aggregate",
+        "Bitmap Heap Scan(fact_orders)",
+        "Bitmap Index Scan(idx_orders_store_ts)",
+        "Gather Merge",
+        "Incremental Sort",
+        "Index Only Scan(idx_inv_store_sku_ts)",
+        "Index Only Scan(idx_order_items_order_sku)",
+        "Materialize",
+        "Merge Join",
+        "Nested Loop",
+        "Sort",
+        "WindowAgg"
+      ]
+    }
+  }
+}
